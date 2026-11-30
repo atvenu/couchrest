@@ -35,7 +35,7 @@ module CouchRest
     def connection
       conns = (Thread.current['couchrest.connections'] ||= {})
       key = "#{uri.to_s}##{connection_options.hash}##{credentials.hash}"
-      conns[key] ||= Connection.new(uri, connection_options, credentials)
+      conns[key] ||= Connection.new(uri, username: credentials.username, password: credentials.password, **connection_options)
     end
 
     # Lists all databases on the server

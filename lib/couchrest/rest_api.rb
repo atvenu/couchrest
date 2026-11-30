@@ -56,9 +56,7 @@ module CouchRest
 
     def connection(url, options)
       uri = URI url
-      options = options.dup
-      credentials = Credentials.new(options.delete(:username), options.delete(:password))
-      conn = CouchRest::Connection.new(uri, options, credentials)
+      conn = CouchRest::Connection.new(uri, **options)
       res = yield uri, conn
       res
     end

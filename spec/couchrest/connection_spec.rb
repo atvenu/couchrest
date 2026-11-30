@@ -67,13 +67,13 @@ describe CouchRest::Connection do
     end
 
     it "should take authentication details from credentials" do
-      conn = CouchRest::Connection.new(URI("http://mock"), {}, CouchRest::Credentials.new("user", "pass"))
+      conn = CouchRest::Connection.new(URI("http://mock"), :username => "user", :password => "pass")
       expect(conn.http.www_auth.basic_auth.set?).to be_true
-      expect(conn.options).not_to include(:password)
+      expect(conn.options).not_to include(:username, :password)
     end
 
     it "should keep the login out of inspect" do
-      conn = CouchRest::Connection.new(URI("http://mock"), {}, CouchRest::Credentials.new("user", "secret"))
+      conn = CouchRest::Connection.new(URI("http://mock"), :username => "user", :password => "secret")
       conn.http # instantiate
       expect(conn.inspect).to eql("#<CouchRest::Connection http://mock:80>")
     end
@@ -168,7 +168,7 @@ describe CouchRest::Connection do
       URI(DB.to_s + "/test-doc")
     end
     let :conn do
-      CouchRest::Connection.new(uri, {}, COUCH_CREDENTIALS)
+      CouchRest::Connection.new(uri, **COUCH_LOGIN)
     end
     let :mock_uri do
       URI "http://mock/db/test-doc"
@@ -210,7 +210,7 @@ describe CouchRest::Connection do
 
       it "should raise exception if document missing" do
         uri = URI(DB.to_s + "/missingdoc")
-        conn = CouchRest::Connection.new(uri, {}, COUCH_CREDENTIALS)
+        conn = CouchRest::Connection.new(uri, **COUCH_LOGIN)
         res = nil
         expect { res = conn.get(uri.path) }.to raise_error do |e|
           expect(e).to be_a(CouchRest::RequestFailed)
@@ -285,7 +285,7 @@ describe CouchRest::Connection do
         stub_request(:get, "http://mock/db/test")
           .with(:basic_auth => ["user", "pass"])
           .to_return(:body => doc.to_json)
-        conn = CouchRest::Connection.new(URI("http://mock"), {}, CouchRest::Credentials.new("user", "pass"))
+        conn = CouchRest::Connection.new(URI("http://mock"), :username => "user", :password => "pass")
         expect(conn.http.www_auth.basic_auth.force_auth).to be_true
         conn.get("db/test")
       end
@@ -294,7 +294,7 @@ describe CouchRest::Connection do
         stub_request(:get, "http://mock/db/test")
           .with(:basic_auth => ["user", "pass"])
           .to_return(:body => doc.to_json)
-        conn = CouchRest::Connection.new(URI("http://mock"), { :persistent => false }, CouchRest::Credentials.new("user", "pass"))
+        conn = CouchRest::Connection.new(URI("http://mock"), :persistent => false, :username => "user", :password => "pass")
         conn.get("db/test")
         conn.get("db/test")
       end
@@ -316,7 +316,7 @@ describe CouchRest::Connection do
         end
 
         it 'should return the response as a Ruby object' do
-          conn = CouchRest::Connection.new(URI(COUCHHOST), {}, COUCH_CREDENTIALS)
+          conn = CouchRest::Connection.new(URI(COUCHHOST), **COUCH_LOGIN)
           expect(conn.get("#{TESTDB}/test").class).to eql(TestObject)
         end
       end
@@ -334,7 +334,7 @@ describe CouchRest::Connection do
         end
 
         it 'should not return the response as a Ruby object' do
-          conn = CouchRest::Connection.new(URI(COUCHHOST), {}, COUCH_CREDENTIALS)
+          conn = CouchRest::Connection.new(URI(COUCHHOST), **COUCH_LOGIN)
           expect(conn.get("#{TESTDB}/test2").class).to eql(Hash)
         end
       end

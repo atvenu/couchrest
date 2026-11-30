@@ -27,7 +27,7 @@ describe CouchRest::RestAPI do
 
       it "should start and use connection" do
         expect(CouchRest::Connection).to receive(:new)
-          .with(uri, {}, an_instance_of(CouchRest::Credentials))
+          .with(uri)
           .and_return(mock_conn)
   
         stub_request(:get, uri.to_s)
@@ -39,7 +39,7 @@ describe CouchRest::RestAPI do
 
       it "should start connection with options" do
         expect(CouchRest::Connection).to receive(:new)
-          .with(uri, hash_including(:test => 'foo'), an_instance_of(CouchRest::Credentials))
+          .with(uri, hash_including(:test => 'foo'))
           .and_return(mock_conn)
   
         stub_request(:get, uri.to_s)
@@ -53,7 +53,7 @@ describe CouchRest::RestAPI do
 
         uri = URI("http://mock/db/doc?q=a")
         expect(CouchRest::Connection).to receive(:new)
-          .with(uri, {}, an_instance_of(CouchRest::Credentials))
+          .with(uri)
           .and_return(mock_conn)
         stub_request(:get, uri.to_s)
           .to_return(:body => {'_id' => 'test', 'name' => 'none'}.to_json)

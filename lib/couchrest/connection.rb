@@ -22,7 +22,8 @@ module CouchRest
   #  * `:ssl_client_cert`, `:ssl_client_key` parameters controlling ssl client certificate authentication
   #  * `:ssl_ca_file` load additional CA certificates from a file (or directory)
   #
-  # The CouchDB login is passed separately, as a CouchRest::Credentials. A URI that
+  # The CouchDB login is passed as the `:username` and `:password` options and sent as
+  # basic auth. It is kept apart from the other options, in #credentials. A URI that
   # contains a login raises ArgumentError, so the login can't leak through URLs.
   #
   # The following request options are supported:
@@ -61,12 +62,12 @@ module CouchRest
 
     attr_reader :uri, :last_response, :options, :credentials
 
-    def initialize(uri, options = {}, credentials = Credentials.new(nil, nil))
+    def initialize(uri, username: nil, password: nil, **options)
       raise "CouchRest::Connection.new requires URI::HTTP(S) parameter" unless uri.is_a?(URI::HTTP)
       raise ArgumentError, LOGIN_IN_URL_ERROR if uri.userinfo
       @uri = clean_uri(uri)
-      @credentials = credentials
-      @options = options.dup
+      @credentials = Credentials.new(username, password)
+      @options = options
       @options[:persistent] = true if @options[:persistent].nil?
     end
 

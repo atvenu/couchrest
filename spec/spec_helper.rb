@@ -12,7 +12,6 @@ unless defined?(FIXTURE_PATH)
 
   COUCHHOST = ENV['COUCHHOST'] || "http://127.0.0.1:5984"
   COUCH_LOGIN = { :username => ENV['COUCHUSER'], :password => ENV['COUCHPASSWORD'] }
-  COUCH_CREDENTIALS = CouchRest::Credentials.new(COUCH_LOGIN[:username], COUCH_LOGIN[:password])
   TESTDB    = 'couchrest-test'
   REPLICATIONDB = 'couchrest-test-replication'
   TEST_SERVER    = CouchRest.new(:url => COUCHHOST, **COUCH_LOGIN)
