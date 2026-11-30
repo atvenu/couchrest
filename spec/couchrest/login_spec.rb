@@ -5,7 +5,7 @@ describe "Reading and writing CouchDB with username: and password:" do
 
   let(:db_name) { "couchrest-login-test" }
   let(:db_url) { "#{COUCHHOST}/#{db_name}" }
-  let(:server) { CouchRest.new(:url => COUCHHOST, **COUCH_LOGIN) }
+  let(:server) { CouchRest.new(COUCHHOST, **COUCH_LOGIN) }
 
   before do
     pending "set COUCHUSER and COUCHPASSWORD to run against a CouchDB that needs a login" if COUCH_LOGIN[:username].nil?
@@ -37,7 +37,7 @@ describe "Reading and writing CouchDB with username: and password:" do
   end
 
   it "should be refused without the login" do
-    expect { CouchRest.new(:url => COUCHHOST).database(db_name).get("doc") }.to raise_error(CouchRest::Unauthorized)
+    expect { CouchRest.new(COUCHHOST).database(db_name).get("doc") }.to raise_error(CouchRest::Unauthorized)
   end
 
 end

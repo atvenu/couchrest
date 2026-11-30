@@ -14,7 +14,7 @@ unless defined?(FIXTURE_PATH)
   COUCH_LOGIN = { :username => ENV['COUCHUSER'], :password => ENV['COUCHPASSWORD'] }
   TESTDB    = 'couchrest-test'
   REPLICATIONDB = 'couchrest-test-replication'
-  TEST_SERVER    = CouchRest.new(:url => COUCHHOST, **COUCH_LOGIN)
+  TEST_SERVER    = CouchRest.new(COUCHHOST, **COUCH_LOGIN)
   DB = TEST_SERVER.database(TESTDB)
 end
 

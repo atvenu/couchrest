@@ -20,11 +20,11 @@ module CouchRest
 
     DEFAULT_URL = 'http://127.0.0.1:5984'.freeze
 
-    # * `url:` the server address, without a login (one in the URL raises ArgumentError)
+    # * `url` the server address, without a login (one in the URL raises ArgumentError)
     # * `username:`, `password:` the CouchDB login, sent as basic auth
     # * `uuid_batch_count:` see #uuid_batch_count
     # * any other keyword is a connection option, see CouchRest::Connection
-    def initialize(url: DEFAULT_URL, username: nil, password: nil, uuid_batch_count: 1000, **connection_options)
+    def initialize(url = DEFAULT_URL, username: nil, password: nil, uuid_batch_count: 1000, **connection_options)
       @uri = prepare_uri(url).freeze
       @credentials = Credentials.new(username, password)
       @uuid_batch_count = uuid_batch_count

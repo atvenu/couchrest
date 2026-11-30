@@ -51,11 +51,11 @@ db.delete_doc(doc)
 
 ### Connecting with a login
 
-Pass the server address, username, and password as separate keywords. Any other keyword is a connection option, such as a timeout:
+Pass the server address first, then the username and password as keywords. Any other keyword is a connection option, such as a timeout:
 
 ```ruby
 server = CouchRest.new(
-  url: "https://couch.example.com:6984",
+  "https://couch.example.com:6984",
   username: "admin",
   password: ENV["COUCH_PASSWORD"],
   timeout: 5

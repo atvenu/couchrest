@@ -53,8 +53,8 @@ module CouchRest
   class << self
 
     # Instantiate a new Server object. See CouchRest::Server#initialize.
-    def new(**opts)
-      Server.new(**opts)
+    def new(url = Server::DEFAULT_URL, **opts)
+      Server.new(url, **opts)
     end
 
     def parse url
@@ -101,13 +101,13 @@ module CouchRest
     # returns it after it's been created
     def database!(url, **opts)
       parsed = parse url
-      cr = CouchRest.new(url: parsed[:host], **opts)
+      cr = CouchRest.new(parsed[:host], **opts)
       cr.database!(parsed[:database])
     end
 
     def database(url, **opts)
       parsed = parse url
-      cr = CouchRest.new(url: parsed[:host], **opts)
+      cr = CouchRest.new(parsed[:host], **opts)
       cr.database(parsed[:database])
     end
 
