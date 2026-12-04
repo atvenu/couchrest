@@ -2,7 +2,7 @@ require File.expand_path("../../spec_helper", __FILE__)
 
 describe CouchRest::Database do
   before(:each) do
-    @cr = CouchRest.new(COUCHHOST)
+    @cr = CouchRest.new(COUCHHOST, **COUCH_LOGIN)
     @db = @cr.database(TESTDB)
     @db.delete! rescue CouchRest::NotFound
     @db = @cr.create_db(TESTDB) # rescue nil

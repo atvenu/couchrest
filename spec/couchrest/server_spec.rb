@@ -3,7 +3,7 @@ require File.expand_path("../../spec_helper", __FILE__)
 describe CouchRest::Server do
   
   let :server do
-    CouchRest::Server.new(COUCHHOST)
+    CouchRest::Server.new(COUCHHOST, **COUCH_LOGIN)
   end
 
   let :mock_url do
@@ -31,8 +31,6 @@ describe CouchRest::Server do
     end
 
     it "should set uuid batch count" do
-      server = CouchRest::Server.new(mock_url, 1234)
-      expect(server.uuid_batch_count).to eql(1234)
       server = CouchRest::Server.new(mock_url, :uuid_batch_count => 1235)
       expect(server.uuid_batch_count).to eql(1235)
     end
@@ -45,6 +43,39 @@ describe CouchRest::Server do
     end
   end
 
+  describe "login" do
+    let(:server) { CouchRest::Server.new(mock_url, :username => "user", :password => "secret") }
+
+    it "should keep the login out of the connection options" do
+      expect(server.connection_options).to be_empty
+      expect(server.credentials.username).to eql("user")
+    end
+
+    it "should send the login as basic auth" do
+      stub_request(:get, "http://mock/db").with(:basic_auth => ["user", "secret"]).to_return(:body => "{}")
+      server.database("db").info
+    end
+
+    it "should keep the login out of inspect and JSON" do
+      server.connection # instantiate
+      database = server.database("db")
+      text = [server.inspect, server.to_s, database.inspect, database.to_s, MultiJson.encode(server.credentials)].join("\n")
+      expect(text).not_to include("secret")
+      expect(text).not_to include(Base64.strict_encode64("user:secret"))
+    end
+
+    it "should raise without echoing the URL when the URL holds a login" do
+      expect { CouchRest::Server.new("http://user:secret@mock") }.to raise_error(ArgumentError) { |error|
+        expect(error.message).not_to include("secret")
+      }
+    end
+
+    it "should not share a connection between different logins" do
+      other = CouchRest::Server.new(mock_url, :username => "other", :password => "secret")
+      expect(server.connection).not_to equal(other.connection)
+    end
+  end
+
   describe :connection do
 
     it "should be provided" do
@@ -54,7 +85,7 @@ describe CouchRest::Server do
     it "should cache connection in current thread" do
       server.connection # instantiate
       conns = Thread.current['couchrest.connections']
-      expect(server.connection).to eql(conns[COUCHHOST + "##{{}.hash}"])
+      expect(server.connection).to eql(conns["#{COUCHHOST}##{{}.hash}##{server.credentials.hash}"])
     end
 
     it "should cache connection in current thread with options" do

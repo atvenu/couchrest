@@ -56,7 +56,7 @@ module CouchRest
 
     def connection(url, options)
       uri = URI url
-      conn = CouchRest::Connection.new(uri, options)
+      conn = CouchRest::Connection.new(uri, **options)
       res = yield uri, conn
       res
     end
